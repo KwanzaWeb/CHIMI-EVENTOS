@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elegance — Gestão de Eventos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Raleway:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: hsl(30, 10%, 8%);
+      --bg-card: hsl(30, 10%, 12%);
+      --fg: hsl(40, 30%, 90%);
+      --fg-muted: hsl(30, 10%, 55%);
+      --gold: hsl(40, 60%, 50%);
+      --gold-light: hsl(40, 50%, 70%);
+      --border: hsl(30, 10%, 20%);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: 'Raleway', sans-serif;
+      font-weight: 300;
+    }
+
+    h1, h2, h3 { font-family: 'Playfair Display', serif; }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-style: italic;
+    }
+
+    /* NAVBAR */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      background: hsla(30, 10%, 8%, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid hsla(30, 10%, 20%, 0.5);
+    }
+    .nav-inner {
+      max-width: 1152px; margin: 0 auto; padding: 0 1.5rem;
+      height: 64px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700;
+      text-decoration: none;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .nav-links { display: flex; gap: 2rem; }
+    .nav-links a {
+      text-decoration: none; color: var(--fg-muted);
+      font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.3em;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--fg); }
+
+    /* HERO */
+    .hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?w=1920&q=80') center/cover;
+    }
+    .hero-overlay { position: absolute; inset: 0; background: hsla(30, 10%, 8%, 0.7); }
+    .hero-content {
+      position: relative; z-index: 10; text-align: center;
+      padding: 1.5rem; max-width: 900px; margin: 0 auto;
+    }
+    .hero-tag {
+      color: var(--gold); letter-spacing: 0.4em; text-transform: uppercase;
+      font-size: 0.875rem; margin-bottom: 1.5rem;
+    }
+    .hero h1 { font-size: clamp(2.5rem, 8vw, 5rem); font-weight: 700; margin-bottom: 1.5rem; line-height: 1.1; }
+    .hero p { font-size: 1.125rem; color: var(--fg-muted); max-width: 640px; margin: 0 auto 2.5rem; }
+    .hero-btn {
+      display: inline-block; border: 1px solid var(--gold); padding: 1rem 2.5rem;
+      font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.3em;
+      color: var(--gold); text-decoration: none; font-family: 'Raleway', sans-serif;
+      transition: all 0.5s;
+    }
+    .hero-btn:hover { background: var(--gold); color: var(--bg); }
+
+    /* SERVICES */
+    .services { padding: 6rem 1.5rem; }
+    .services-inner { max-width: 1152px; margin: 0 auto; }
+    .services-header { text-align: center; margin-bottom: 5rem; }
+    .services-header .tag {
+      color: var(--gold); letter-spacing: 0.4em; text-transform: uppercase;
+      font-size: 0.875rem; margin-bottom: 1rem;
+    }
+    .services-header h2 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; margin-bottom: 1.5rem; }
+    .services-header .line { width: 80px; height: 1px; background: var(--gold); margin: 0 auto; }
+
+    .services-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 2rem;
+    }
+    .service-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      padding: 2.5rem; position: relative; overflow: hidden; transition: border-color 0.5s;
+    }
+    .service-card:hover { border-color: var(--gold); }
+    .service-card .top-line {
+      position: absolute; top: 0; left: 0; width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0; transition: opacity 0.5s;
+    }
+    .service-card:hover .top-line { opacity: 1; }
+    .service-icon { font-size: 2rem; margin-bottom: 1.5rem; }
+    .service-card h3 {
+      font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem; color: var(--fg);
+    }
+    .service-card p { color: var(--fg-muted); font-size: 0.875rem; line-height: 1.7; }
+
+    /* CONTACT */
+    .contact { padding: 6rem 1.5rem; background: var(--bg-card); }
+    .contact-inner { max-width: 768px; margin: 0 auto; text-align: center; }
+    .contact .tag {
+      color: var(--gold); letter-spacing: 0.4em; text-transform: uppercase;
+      font-size: 0.875rem; margin-bottom: 1rem;
+    }
+    .contact h2 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; margin-bottom: 1.5rem; }
+    .contact p { color: var(--fg-muted); max-width: 560px; margin: 0 auto 3rem; }
+    .contact-btn {
+      display: inline-block; background: var(--gold); color: var(--bg);
+      padding: 1rem 3rem; font-size: 0.875rem; text-transform: uppercase;
+      letter-spacing: 0.3em; text-decoration: none; font-family: 'Raleway', sans-serif;
+      transition: opacity 0.3s;
+    }
+    .contact-btn:hover { opacity: 0.9; }
+
+    /* FOOTER */
+    footer {
+      padding: 2rem; text-align: center; border-top: 1px solid var(--border);
+    }
+    footer p { font-size: 0.75rem; color: var(--fg-muted); letter-spacing: 0.3em; text-transform: uppercase; }
+
+    /* MOBILE */
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .services-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate { animation: fadeUp 0.8s ease-out forwards; }
+    .delay-1 { animation-delay: 0.2s; opacity: 0; }
+    .delay-2 { animation-delay: 0.4s; opacity: 0; }
+    .delay-3 { animation-delay: 0.6s; opacity: 0; }
+
+/* SECÇÃO SOBRE NÓS - Adicionar ao styles.css */
+
+#sobre {
+  position: relative;
+  overflow: hidden;
+}
+
+#sobre::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.3), transparent);
+}
+
+#sobre .text-gold-gradient {
+  background: linear-gradient(135deg, hsl(40, 60%, 50%), hsl(40, 50%, 70%));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+#sobre .border-primary {
+  border-color: hsl(40, 60%, 50%);
+  position: relative;
+  overflow: hidden;
+}
+
+#sobre .border-primary::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, hsl(40, 60%, 50%), transparent);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+#sobre .border-primary:hover::before {
+  opacity: 1;
+}
+
+#sobre h3 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+#sobre p {
+  font-family: 'Raleway', sans-serif;
+  font-weight: 300;
+  line-height: 1.8;
+  color: hsl(30, 10%, 55%);
+}
+
+#sobre ul {
+  list-style: none;
+  padding: 0;
+}
+
+#sobre li {
+  font-family: 'Raleway', sans-serif;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+#sobre .bg-card {
+  background-color: hsl(30, 10%, 12%);
+  border-color: hsl(30, 10%, 20%);
+}
+
+#sobre .bg-background {
+  background-color: hsl(30, 10%, 8%);
+}
+
+/* Animação ao fazer hover nos cards */
+#sobre .border-primary {
+  transition: all 0.3s ease;
+}
+
+#sobre .border-primary:hover {
+  background-color: rgba(212, 175, 55, 0.05);
+  border-color: hsl(40, 60%, 50%);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  #sobre {
+    padding: 48px 24px;
+  }
+
+  #sobre .grid-cols-2 {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  #sobre h2 {
+    font-size: 2rem;
+  }
+}
+
+.gallery-grid.hidden {
+  display: none;
+}
+
+.gallery-grid.visible {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 20px;
+  margin-bottom: 16px;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.gallery-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid hsl(30, 10%, 20%);
+  padding: 20px 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.gallery-toggle:hover {
+  border-bottom-color: hsl(40, 60%, 50%);
+}
+
+.gallery-toggle h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: hsl(40, 30%, 90%);
+  margin: 0;
+}
+
+.toggle-icon {
+  font-size: 1.5rem;
+  color: hsl(40, 60%, 50%);
+  transition: transform 0.3s ease;
+}
+
+.gallery-toggle.active .toggle-icon {
+  transform: rotate(45deg);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+
+
+
+  </style>
+
+
+
+  <nav>
+    <div class="nav-inner">
+      <a href="#" class="logo">
+        <img src="logo.img.jpeg" alt="Elegance" style="height: 50px; width: auto; max-width: 150px; border-radius: 20%;">
+    </a>
+      <div class="nav-links">
+        <a href="#servicos">Serviços</a>
+        
+        <a href="https://wa.me/927549815" target="_blank" >contacto</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-tag animate">Gestão de Eventos</p>
+      <h1 class="animate delay-1">Momentos que ficam <span class="gold-gradient">para sempre</span></h1>
+      <p class="animate delay-2">Transformamos a sua visão em eventos extraordinários. Do planeamento à execução, cuidamos de cada detalhe.</p>
+      <a href="#servicos" class="hero-btn animate delay-3">Nossos Serviços</a>
+    </div>
+  </section>
+
+  <section class="services" id="servicos">
+    <div class="services-inner">
+      <div class="services-header">
+<!-- SECÇÃO SOBRE NÓS - Adicionar entre a Hero e Services -->
+<section id="sobre" class="py-24 md:py-32 px-6 bg-card">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-16">
+      <p class="text-gold tracking-[0.4em] uppercase text-sm mb-4">Quem Somos</p>
+      <h2 class="text-4xl md:text-5xl font-display font-bold mb-6">
+        <span class="text-gold-gradient italic">Chimi Eventos</span>
+      </h2>
+      <div class="w-20 h-px bg-gold mx-auto">
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 mb-16">
+      <!-- Quem Somos -->
+      <div class="bg-background border border-border/50 p-10">
+        <h3 class="text-2xl font-display font-bold mb-4 text-gold">Sobre Nós</h3>
+        <p class="text-muted-foreground font-light leading-relaxed mb-4">
+          Chimi Eventos é uma empresa de gestão de eventos com mais de uma década de excelência no mercado. Especializamo-nos em transformar momentos especiais em experiências memoráveis e inesquecíveis.
+        </p>
+        <p class="text-muted-foreground font-light leading-relaxed">
+          Com uma equipa de profissionais altamente qualificados, garantimos que cada detalhe do seu evento seja impecável, desde o planeamento até à execução final.
+        </p>
+      </div>
+
+      <!-- Valores -->
+      <div class="bg-background border border-border/50 p-10">
+        <h3 class="text-2xl font-display font-bold mb-4 text-gold">Nossos Valores</h3>
+        <ul class="space-y-3">
+          <li class="flex items-start gap-3">
+            <span class="text-gold mt-1">✦</span>
+            <span class="text-muted-foreground font-light"><strong class="text-foreground">Excelência:</strong> Qualidade sem compromissos</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="text-gold mt-1">✦</span>
+            <span class="text-muted-foreground font-light"><strong class="text-foreground">Elegância:</strong> Sofisticação em cada detalhe</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="text-gold mt-1">✦</span>
+            <span class="text-muted-foreground font-light"><strong class="text-foreground">Profissionalismo:</strong> Discrição e competência</span>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="text-gold mt-1">✦</span>
+            <span class="text-muted-foreground font-light"><strong class="text-foreground">Personalização:</strong> Cada evento é único</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Missão e Visão -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div class="border border-primary p-10 hover:bg-primary/5 transition-all duration-300">
+        <h3 class="text-xl font-display font-bold mb-4 text-gold">Missão</h3>
+        <p class="text-muted-foreground font-light leading-relaxed">
+          Criar experiências memoráveis através de serviços de excelência, transformando a visão dos nossos clientes em eventos extraordinários, onde cada detalhe reflete sofisticação, elegância e profissionalismo incomparável.
+        </p>
+      </div>
+
+      <div class="border border-primary p-10 hover:bg-primary/5 transition-all duration-300">
+        <h3 class="text-xl font-display font-bold mb-4 text-gold">Visão</h3>
+        <p class="text-muted-foreground font-light leading-relaxed">
+          Ser a empresa de referência em gestão de eventos, reconhecida pela excelência, inovação e pelo impacto emocional que criamos em cada celebração, consolidando relacionamentos duradouros com os nossos clientes.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+        
+
+
+
+
+
+
+
+
+
+
+
+        <p>Quem somos</p>
+        <p class="tag">O que fazemos</p>
+        <h2>Nossos <span class="gold-gradient">Serviços</span></h2>
+        <div class="line"></div>
+      </div>
+      <div class="services-grid">
+        <div class="service-card">
+          <div class="top-line"></div>
+          <div class="service-icon">🍽️</div>
+          <h3>Buffet</h3>
+          <p>Gastronomia de excelência com menus personalizados para cada tipo de evento. Ingredientes frescos e apresentação impecável.</p>
+        </div>
+        <div class="service-card">
+          <div class="top-line"></div>
+          <div class="service-icon">🤵</div>
+          <h3>Garçons</h3>
+          <p>Equipa de garçons profissionais, treinados para oferecer um atendimento discreto, elegante e eficiente.</p>
+        </div>
+        <div class="service-card">
+          <div class="top-line"></div>
+          <div class="service-icon">🛡️</div>
+          <h3>Segurança de Eventos</h3>
+          <p>Segurança especializada para garantir a tranquilidade e o bom funcionamento do seu evento, do início ao fim.</p>
+        </div>
+        <div class="service-card">
+          <div class="top-line"></div>
+          <div class="service-icon">📜</div>
+          <h3>Protocolo</h3>
+          <p>Gestão protocolar completa, assegurando que cada momento segue a ordem e a formalidade adequadas.</p>
+        </div>
+        <div class="service-card">
+          <div class="top-line"></div>
+          <div class="service-icon">👨‍🍳</div>
+          <h3>Rodízios</h3>
+          <p>Rodízios variados com carnes nobres, sushi, massas e muito mais. Uma experiência gastronómica inesquecível.</p>
+        </div>
+        <div class="service-card">
+          <div class="top-line"></div>
+          <div class="service-icon">💍</div>
+          <h3>Assessoria de Noiva</h3>
+          <p>Acompanhamento completo da noiva, desde os preparativos até ao grande dia. Cada detalhe pensado com carinho.</p>
+        </div>
+
+        <div class="service-card">
+          <div class="top-line"></div>
+          <div class="service-icon">🎤 </div>
+          <h3>  Mestre de Cerimónias</h3>
+          <p>Uma condução personalizada e marcante para o vosso casamento. Do primeiro roteiro à última palavra no altar, transformo a vossa história num momento inesquecível.</p>
+        </div>
+        </div>
+        </div>
+          
+
+
+      </div>
+    </div>
+  </section>
+
+
+<h1 style="text-align: center;">A Nossa Galeria</h1>
+
+<section class="gallery-sections">
+
+  <div class="gallery-category">
+    <button class="gallery-toggle" onclick="toggleGallery(this)">
+      <h2>Buffet</h2>
+      <span class="toggle-icon">+</span>
+    </button>
+    <div class="gallery-grid visible">
+      <div class="gallery-item">
+        <img src="bufe1.img.jpeg" alt="Buffet 1" loading="lazy">
+        <div class="gallery-overlay"><span>Buffet</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="bufe2.img.jpeg" alt="Buffet 2" loading="lazy">
+        <div class="gallery-overlay"><span>Buffet</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="bufe3.img.jpeg" alt="Buffet 3" loading="lazy">
+        <div class="gallery-overlay"><span>Buffet</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gallery-category">
+    <button class="gallery-toggle" onclick="toggleGallery(this)">
+      <h2>Garçons</h2>
+      <span class="toggle-icon">+</span>
+    </button>
+    <div class="gallery-grid visible">
+      <div class="gallery-item">
+        <img src="garconnovo1.img.jpeg" alt="Garçons 1" loading="lazy">
+        <div class="gallery-overlay"><span>Garçons</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="garconnovo2.img.jpeg" alt="Garçons 2" loading="lazy">
+        <div class="gallery-overlay"><span>Garçons</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="garcon3.img.jpeg" alt="Garçons 3" loading="lazy">
+        <div class="gallery-overlay"><span>Garçons</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gallery-category">
+    <button class="gallery-toggle" onclick="toggleGallery(this)">
+      <h2>Segurança de Eventos</h2>
+      <span class="toggle-icon">+</span>
+    </button>
+    <div class="gallery-grid visible">
+      <div class="gallery-item">
+        <img src="seguranca1.img.jpeg" alt="Segurança 1" loading="lazy">
+        <div class="gallery-overlay"><span>Segurança</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="seguranca2.img.jpeg" alt="Segurança 2" loading="lazy">
+        <div class="gallery-overlay"><span>Segurança</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="seguranca3.img.jpeg" alt="Segurança 3" loading="lazy">
+        <div class="gallery-overlay"><span>Segurança</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gallery-category">
+    <button class="gallery-toggle" onclick="toggleGallery(this)">
+      <h2>Protocolo</h2>
+      <span class="toggle-icon">+</span>
+    </button>
+    
+      <div class="gallery-grid visible">
+      <div class="gallery-item">
+        <img src="protocolo2.img.jpeg" alt="Protocolo 1" loading="lazy">
+        <div class="gallery-overlay"><span>Protocolo</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="protocolo1.img.jpeg" alt="Protocolo 2" loading="lazy">
+        <div class="gallery-overlay"><span>Protocolo</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="protocolo3.img.jpeg" alt="Protocolo 3" loading="lazy">
+        <div class="gallery-overlay"><span>Protocolo</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gallery-category">
+    <button class="gallery-toggle" onclick="toggleGallery(this)">
+      <h2>Rodízios</h2>
+      <span class="toggle-icon">+</span>
+    </button>
+    <div class="gallery-grid visible">
+      <div class="gallery-item">
+        <img src="rodizio1.img.jpeg" alt="Rodízios 1" loading="lazy">
+        <div class="gallery-overlay"><span>Rodízios</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="rodizio2.img.jpeg" alt="Rodízios 2" loading="lazy">
+        <div class="gallery-overlay"><span>Rodízios</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="rodizio3.img.jpeg" alt="Rodízios 3" loading="lazy">
+        <div class="gallery-overlay"><span>Rodízios</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gallery-category">
+    <button class="gallery-toggle" onclick="toggleGallery(this)">
+      <h2>Assessoria de Noiva</h2>
+      <span class="toggle-icon">+</span>
+    </button>
+    <div class="gallery-grid visible">
+      <div class="gallery-item">
+        <img src="acessoria1.img.jpeg" alt="Assessoria de Noiva 1" loading="lazy">
+        <div class="gallery-overlay"><span>Assessoria de Noiva</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="acessoria2.img.jpeg" alt="Assessoria de Noiva 2" loading="lazy">
+        <div class="gallery-overlay"><span>Assessoria de Noiva</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="acessoria3.img.jpeg" alt="Assessoria de Noiva 3" loading="lazy">
+        <div class="gallery-overlay"><span>Assessoria de Noiva</span></div>
+      </div>
+
+     
+    </div>
+
+    <div class="gallery-category">
+    <button class="gallery-toggle" onclick="toggleGallery(this)">
+      <h2>Mestre de Cerimónias</h2>
+      <span class="toggle-icon">+</span>
+    </button>
+    <div class="gallery-grid visible">
+      <div class="gallery-item">
+        <img src="Mcerimonia1.img.jfif" alt="Assessoria de Noiva 1" loading="lazy">
+        <div class="gallery-overlay"><span>Mestre de Cerimónias</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="Mcerimonia2.img.jpg" alt="Assessoria de Noiva 2" loading="lazy">
+        <div class="gallery-overlay"><span>Mestre de Cerimónias</span></div>
+      </div>
+      <div class="gallery-item">
+        <img src="Mcerimonia3.img.jpg" alt="Assessoria de Noiva 3" loading="lazy">
+        <div class="gallery-overlay"><span>Mestre de Cerimónias</span></div>
+      </div>
+
+
+
+
+
+    </div>
+
+
+  </div>
+
+</section>
+
+</section>
+  <section class="contact">
+    <div class="contact-inner">
+      <p class="tag">Contacto</p>
+      <h2>Vamos criar algo <span class="gold-gradient">memorável</span></h2>
+      <p>Entre em contacto connosco para transformar o seu próximo evento numa experiência única e inesquecível.</p>
+      <a  href="https://wa.me/927549815" target="_blank" class="contact-btn">Fale Connosco</a>
+    </div>
+  </section>
+      </div>
+
+
+
+  <footer>
+    <p>© 2026 Chimi Eventos— Gestão de Eventos</p>
+  </footer>
+
+
+<script>
+function toggleGallery(btn) {
+  const grid = btn.nextElementSibling;
+  const isHidden = grid.classList.contains('hidden');
+
+  if (isHidden) {
+    grid.classList.remove('hidden');
+    grid.classList.add('visible');
+    btn.classList.add('active');
+  } else {
+    grid.classList.remove('visible');
+    grid.classList.add('hidden');
+    btn.classList.remove('active');
+  }
+}
+</script>
+
+
+</body>
+</html>
